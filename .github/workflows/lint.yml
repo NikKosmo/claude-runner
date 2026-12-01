@@ -1,6 +1,10 @@
 name: Lint
-on: [pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
+  # Keep the job name "lint" and no matrix: the branch requires a check named "lint".
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -8,8 +12,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements_test.txt
-      - run: pip install -e .
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: pyright src/
+      - run: pip install -r requirements_test.txt -e .
+      - name: Ruff check
+        run: ruff check .
+      - name: Ruff format check
+        run: ruff format --check .
+      - name: Type check
+        run: pyright
+      - name: Dead code check
+        run: vulture src --min-confidence 60
+      - name: Duplication check
+        run: jscpd src tests scripts --format python --no-gitignore --exit-code && ! grep -rniI "jscpd:" src tests scripts && test ! -e .jscpd.json && test ! -e package.json
+      - name: Suppression check
+        run: '! grep -rniEI "#.*(noqa|type: *ignore|pyright:|pragma: *no cover|fmt: *(off|skip))" src tests scripts'
+      - name: Test assertion check
+        run: python scripts/check_test_asserts.py

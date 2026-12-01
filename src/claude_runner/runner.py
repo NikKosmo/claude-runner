@@ -6,7 +6,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 _NOHOOKS_DIR = Path.home() / ".config" / "nohooks"
 
@@ -155,9 +155,10 @@ def _parse_json(text: str) -> dict[str, Any]:
 
     # Try direct parse first
     try:
-        result = json.loads(cleaned)
-        if isinstance(result, dict):
-            return result
+        result: object = json.loads(cleaned)
+        obj = _as_object(result)
+        if obj is not None:
+            return obj
         raise JsonParseError(text, TypeError(f"Expected dict, got {type(result).__name__}"))
     except json.JSONDecodeError:
         pass
@@ -172,11 +173,22 @@ def _parse_json(text: str) -> dict[str, Any]:
         if start == -1:
             break
         try:
-            result, _ = decoder.raw_decode(cleaned, start)
-            if isinstance(result, dict):
-                return result
+            decoded: object = decoder.raw_decode(cleaned, start)[0]
         except json.JSONDecodeError as exc:
             last_error = exc
-        pos = start + 1
+            pos = start + 1
+            continue
+        # Decoding that starts at "{" can only yield a JSON object.
+        return cast("dict[str, Any]", decoded)
 
     raise JsonParseError(text, last_error or ValueError("No JSON object found in response"))
+
+
+def _as_object(value: object) -> dict[str, Any] | None:
+    """Return *value* as a JSON object, or None when it is another JSON type.
+
+    JSON object keys are always strings, so the narrowed dict is ``dict[str, Any]``.
+    """
+    if isinstance(value, dict):
+        return cast("dict[str, Any]", value)
+    return None

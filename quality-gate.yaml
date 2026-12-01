@@ -1,0 +1,107 @@
+# Builds the environment the checks run in, from a clean checkout, in this order.
+# Keep it equal to the install steps in .github/workflows/.
+setup:
+  - name: venv
+    run: python3.11 -m venv .venv
+    why: a fresh environment on the oldest Python CI tests (3.11)
+
+  - name: dependencies
+    run: .venv/bin/python -m pip install -q -r requirements_test.txt -e .
+    inputs: [requirements_test.txt, pyproject.toml]
+    why: the pinned check tools plus the package itself (it has no runtime dependencies), as CI does
+
+# The checks every change to claude-runner must pass, run in this order.
+# Keep them equal to .github/workflows/.
+checks:
+  - name: tests
+    kind: test
+    run: .venv/bin/python -m pytest -q --tb=short --strict-markers --strict-config --cov
+    run_with_report: .venv/bin/python -m pytest -q --tb=short --strict-markers --strict-config --cov --junitxml={report}
+    why: the test suite at 100 percent branch coverage of src/ (fail_under in [tool.coverage.report]), as CI test.yml runs
+
+  - name: lint
+    kind: lint
+    run: .venv/bin/python -m ruff check .
+    why: ruff rules from pyproject.toml, including complexity, pytest style and annotations, as CI lint.yml runs
+
+  - name: dead-code
+    kind: lint
+    run: .venv/bin/vulture src --min-confidence 60
+    why: src/ must not keep unused code
+
+  - name: duplication
+    kind: lint
+    run: .venv/bin/jscpd src tests scripts --format python --no-gitignore --exit-code && ! grep -rniI "jscpd:" src tests scripts && test ! -e .jscpd.json && test ! -e package.json
+    why: no copied Python code, and nothing may exclude code from the clone scan
+
+  - name: suppressions
+    kind: lint
+    run: '! grep -rniEI "#.*(noqa|type: *ignore|pyright:|pragma: *no cover|fmt: *(off|skip))" src tests scripts'
+    why: the repo has no check-suppression comments; any new one fails until an allowlist is deliberately introduced
+
+  - name: test-asserts
+    kind: lint
+    run: .venv/bin/python scripts/check_test_asserts.py
+    why: every test function makes its own assertion
+
+  - name: format
+    kind: format
+    run: .venv/bin/python -m ruff format --check .
+    why: every file is ruff-formatted; lists any file that is not
+
+  - name: types
+    kind: types
+    run: .venv/bin/python -m pyright
+    why: src/ at pyright strict, tests and scripts at standard, as CI lint.yml runs
+
+# The settings the checks above depend on. A change to any of them must be justified
+# by the task, because it can loosen a check without touching the code it checks.
+watch:
+  - path: pyproject.toml
+    table: tool.ruff
+    why: ruff lint and formatting settings
+
+  - path: pyproject.toml
+    table: tool.pyright
+    why: pyright type-check settings
+
+  - path: pyproject.toml
+    table: tool.pytest.ini_options
+    why: pytest collection and execution settings
+
+  - path: pyproject.toml
+    table: tool.coverage
+    why: coverage settings, including the 100 percent threshold
+
+  - path: requirements_test.txt
+    why: pinned test and lint tool versions
+
+  - path: scripts/check_test_asserts.py
+    why: the test-asserts check itself; a change can stop it from noticing a test without an assertion
+
+  - path: pyrightconfig.json
+    why: root pyright configuration can override pyproject.toml
+
+  - path: ruff.toml
+    why: root ruff configuration can override pyproject.toml
+
+  - path: .ruff.toml
+    why: root ruff configuration can override pyproject.toml
+
+  - path: .coveragerc
+    why: coverage configuration can change measured lines
+
+  - path: setup.cfg
+    why: root tool configuration can change test or coverage behaviour
+
+  - path: tox.ini
+    why: root tool configuration can change test or coverage behaviour
+
+  - path: pytest.ini
+    why: root pytest configuration can change test behaviour
+
+  - path: .jscpd.json
+    why: jscpd configuration can exclude files from the clone check
+
+  - path: package.json
+    why: jscpd configuration (its jscpd key) can exclude files from the clone check

@@ -39,6 +39,20 @@ data = run_claude_json("extract as JSON: {shop, date, total}", timeout=60)
 
 **Exceptions:** `ClaudeError`, `ClaudeTimeoutError`, `JsonParseError`
 
+## Versioning and releases
+
+Consumers install from git and pin a tag: `claude-runner @ git+https://github.com/NikKosmo/claude-runner.git@vX.Y.Z`. Never publish to PyPI: `claude-runner` there is an unrelated package with the same import name.
+
+While the version is 0.x:
+
+- **Minor bump** (0.1 → 0.2) for anything a consumer can notice. That includes a removed or renamed public name, a changed signature or default (such as `timeout=60`), a changed exception type or message format, and a changed `claude` CLI invocation.
+- **Patch bump** for fixes that keep behaviour, and for docs or tests.
+- **1.0.0** once the public API has stood still through one consumer cycle.
+
+**Release procedure:** a PR bumps `version` in `pyproject.toml` and adds a `CHANGELOG.md` entry. After it merges, tag `vX.Y.Z` (annotated) on the merge commit. Never move or delete a tag.
+
+**Consumers** (loom, german, english) bump only for a minor release or for a fix they need. A patch tag needs no consumer PR.
+
 ## Architecture
 
 Single module: `src/claude_runner/runner.py`

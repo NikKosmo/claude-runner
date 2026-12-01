@@ -6,15 +6,6 @@ Format: `common_rules/todo.md`. The code-quality items come from `docs/code_qual
 
 ## Backlog
 
-- [P1] [ ] Tag f2ac92d as annotated v0.1.0 and document the 0.x versioning and consumer-bump rule in AGENTS.md (proposal §4) `2026-11-30` #release
-- [P1] [ ] Make one hand-made bootstrap commit, which comes before any delivery-boy card (proposal §2.0) `2026-11-30` #quality
-  - Pin the check tools exactly.
-  - Switch pyright to strict on src, tests at standard. Fix the src errors with a typed `_as_object` helper.
-  - Fix the tests: 6 missing `match=` and 37 missing `-> None`.
-  - Select ruff C901, PLR0911/0912/0913/0915, ARG (tests exempt), PT, ANN, DTZ, BLE and PGH003/004.
-  - Add a test that covers `_ensure_nohooks_dir`, and gate branch coverage at 100 percent.
-  - Add `quality-gate.yaml` with a watch list and these checks: tests, lint, format, types, dead-code, duplication, no-suppressions and test-asserts.
-- [P1] [ ] Run CI on push to main and on Python 3.11 and 3.12, with pyright run without a path (proposal §2.1) `2026-11-30` #ci
 - [P2] [ ] Add README.md with git-only install, PyPI name warning, public API and version policy (proposal §7) `2026-11-30` #docs
 - [P2] [ ] Add an MIT LICENSE file matching pyproject.toml (proposal §7) `2026-11-30` #docs
 - [P2] [ ] Fix AGENTS.md workspace note and point its commands to quality-gate.yaml (proposal §7) `2026-11-30` #docs

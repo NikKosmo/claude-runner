@@ -7,3 +7,7 @@ build/
 *.egg
 .pyright/
 .ruff_cache/
+.pytest_cache/
+.coverage
+.DS_Store
+.env

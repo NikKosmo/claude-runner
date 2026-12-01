@@ -1,6 +1,6 @@
 # claude-runner — Technical Guide
 
-**Multi-project workspace:** This project is part of a larger workspace. If `../AGENTS.md` exists, **you MUST read it before proceeding** — it contains cross-project standards and shared rules (`common_rules/`).
+**Multi-project workspace (author's local setup only):** in the author's checkout this repo sits inside a larger private workspace. If `../AGENTS.md` exists, **you MUST read it before proceeding**: it holds cross-project standards and shared rules (`common_rules/`). In a plain clone, that file doesn't exist, and this note doesn't apply.
 
 ## Purpose
 
@@ -8,21 +8,13 @@ Clean subprocess wrapper for `claude -p` CLI invocations. Handles env isolation,
 
 ## Quick Commands
 
+`quality-gate.yaml` is the source of truth. Its `setup` builds `.venv`, and its `checks` list every command a change must pass. CI runs the same checks. The most common ones:
+
 ```bash
-# Run tests
-.venv/bin/python -m pytest tests/ -q --tb=short
-
-# Lint
-.venv/bin/ruff check .
-.venv/bin/ruff format --check .
-
-# Type check
-.venv/bin/pyright src/
-
-# Install for development
-python3 -m venv .venv
-.venv/bin/pip install -r requirements_test.txt
-.venv/bin/pip install -e .
+.venv/bin/python -m pytest -q --tb=short --cov   # tests, 100% branch coverage
+.venv/bin/python -m ruff check .
+.venv/bin/python -m ruff format --check .
+.venv/bin/python -m pyright                      # strict on src/, standard elsewhere
 ```
 
 ## Public API
@@ -64,6 +56,4 @@ Single module: `src/claude_runner/runner.py`
 
 ## Test Commands
 
-- `.venv/bin/python -m pytest tests/ -q --tb=short`
-- `.venv/bin/python -m ruff check .`
-- `.venv/bin/python -m pyright src/claude_runner/`
+Run every check in `quality-gate.yaml`, in order.

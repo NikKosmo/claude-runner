@@ -6,10 +6,6 @@ Format: `common_rules/todo.md`. The code-quality items come from `docs/code_qual
 
 ## Backlog
 
-- [P2] [ ] Add README.md with git-only install, PyPI name warning, public API and version policy (proposal §7) `2026-11-30` #docs
-- [P2] [ ] Add an MIT LICENSE file matching pyproject.toml (proposal §7) `2026-11-30` #docs
-- [P2] [ ] Fix AGENTS.md workspace note and point its commands to quality-gate.yaml (proposal §7) `2026-11-30` #docs
-- [P2] [ ] Add .DS_Store, .env and .coverage to .gitignore (proposal §7) `2026-11-30` #hygiene
 - [P2] [ ] Send the prompt to claude -p on stdin and release 0.2.0 (proposal R1) `2026-11-30` #fix
   - Done when the prompt is never in argv, `input=` is always set, and a real `claude -p` smoke test passes.
 - [P2] [ ] Put at most the last 500 characters of stderr in the ClaudeError message and keep all of it on exc.stderr (proposal R4) `2026-11-30` #fix

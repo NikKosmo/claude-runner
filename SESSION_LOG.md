@@ -2,6 +2,13 @@
 
 > Format: `common_rules/session_log.md`
 
+- **2026-12-01 22:55** | `completed` | Public-repo hygiene (proposal §7).
+  - **New files:**
+    - `README.md`: what the package does, a git-only install pinned to a tag, a warning that the PyPI package of the same name is unrelated, the public API and exceptions, and version policy.
+    - `LICENSE`: MIT, matching `pyproject.toml`.
+  - **`AGENTS.md`:** the workspace note now says it applies only to the author's local setup, and the command lists point to `quality-gate.yaml`.
+  - **`.gitignore`:** adds `.pytest_cache/`, `.coverage`, `.DS_Store` and `.env`.
+  - Docs only; no code or check settings changed.
 - **2026-12-01 22:53** | `completed` | Quality-gate bootstrap, in one hand-made commit (proposal §2.0).
   - **Tools:** exact pins matching delivery-boy (ruff 0.17.5, pyright 1.1.414, pytest 8.3.4, pytest-cov 7.0.0, vulture 2.16, jscpd 5.4.3).
   - **Type checking:** pyright is strict on `src/` and standard on tests and scripts. The two strict errors in `_parse_json` are fixed with a typed `_as_object` helper. The fallback loop no longer re-checks `isinstance` after `raw_decode` at `{`, because a JSON value starting at `{` is always an object; behaviour is unchanged.

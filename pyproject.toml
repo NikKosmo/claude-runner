@@ -30,19 +30,55 @@ line-length = 100
 
 [tool.ruff.lint]
 select = [
-    "F",
-    "E",
-    "W",
-    "I",
-    "UP",
-    "B",
-    "SIM",
-    "RUF",
+    "F",       # Pyflakes
+    "E",       # pycodestyle errors
+    "W",       # pycodestyle warnings
+    "I",       # isort
+    "UP",      # pyupgrade
+    "B",       # flake8-bugbear
+    "SIM",     # flake8-simplify
+    "RUF",     # Ruff-specific
+    "PGH003",  # blanket type: ignore
+    "PGH004",  # blanket noqa
+    "C901",    # McCabe complexity above 10
+    "PLR0911", # too many return statements
+    "PLR0912", # too many branches
+    "PLR0913", # too many arguments
+    "PLR0915", # too many statements
+    "ARG",     # unused arguments
+    "PT",      # pytest style
+    "ANN",     # annotations
+    "DTZ",     # timezone-naive datetimes
+    "BLE",     # blind except
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# A patched mock the test does not read is still a required parameter.
+"tests/**" = ["ARG"]
+# ast.NodeVisitor overrides must keep the `node` parameter they ignore.
+"scripts/**" = ["ARG"]
+
+[tool.ruff.lint.flake8-pytest-style]
+raises-extend-require-match-for = [
+    "claude_runner.ClaudeError",
+    "claude_runner.ClaudeTimeoutError",
+    "claude_runner.JsonParseError",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["claude_runner"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
 
 [tool.pyright]
 pythonVersion = "3.11"
-typeCheckingMode = "basic"
-include = ["src", "tests"]
+typeCheckingMode = "standard"
+strict = ["src"]
+include = ["src", "tests", "scripts"]
+enableTypeIgnoreComments = false
+reportUnnecessaryTypeIgnoreComment = "error"
 venvPath = "."
 venv = ".venv"

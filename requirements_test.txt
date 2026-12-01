@@ -1,3 +1,6 @@
 pytest==8.3.4
-ruff>=0.14.0
-pyright>=1.1.400
+pytest-cov==7.0.0
+ruff==0.17.5
+pyright==1.1.414
+vulture==2.16
+jscpd==5.4.3
